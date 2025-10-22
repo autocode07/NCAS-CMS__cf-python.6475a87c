@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# --------------------------------------------------------------------
+# Install and run tests in ~/tmp
+# --------------------------------------------------------------------
+
+set -x
+
+if [[ ! $1 ]] ; then 
+  echo "Must set version as \$1 (e.g. 3.10.0)"
+  exit 1
+fi
+
+vn=$1
+
+dir=~/tmp/test_cf-python
+rm -fr $dir
+
+pip install dist/cf-python-$vn.tar.gz -t $dir --no-deps
+
+export PYTHONPATH=$dir:$PYTHONPATH
+export PATH=$dir/bin:$PATH
+
+cd $dir/cf/test
+
+python run_tests.py
+test_result_status=$?
+
+set -x
+
+exit $test_result_status
